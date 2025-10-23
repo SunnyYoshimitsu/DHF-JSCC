@@ -1,0 +1,39 @@
+# Data directories (too large) - but keep code and paths
+dataset/data_scene_flow_multiview/
+dataset/testing/
+dataset/training/
+dataset/downloads/
+outputs/
+checkpoints/
+models/
+inference_results/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+training_*.log
+inference_*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp

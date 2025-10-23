@@ -1,0 +1,244 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                     CONFIGURABLE ARCHITECTURE PARAMETERS                       ║
+║                         Edit these in config.yaml                              ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+THE 10 PARAMETERS YOU CAN CHANGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. encoder_layers
+   ├─ What: Number of convolutional layers in encoder
+   ├─ Default: 3
+   ├─ Range: 1-6
+   ├─ Recommended: 2-4
+   └─ Impact: More layers = deeper features but slower & more memory
+
+2. decoder_layers
+   ├─ What: Number of transpose convolutional layers in decoder
+   ├─ Default: 3
+   ├─ Range: 1-6
+   ├─ Recommended: 2-4
+   └─ Impact: Should match encoder_layers for symmetric architecture
+
+3. hyper_layers
+   ├─ What: Number of layers in hyperprior network
+   ├─ Default: 2
+   ├─ Range: 1-3
+   ├─ Recommended: 1-2
+   └─ Impact: Controls side information modeling complexity
+
+4. filter_base
+   ├─ What: Base number of filters/channels
+   ├─ Default: 256
+   ├─ Range: 64, 128, 192, 256, 384, 512
+   ├─ Recommended: 128-512
+   └─ Impact: Larger = more parameters, better quality, more memory
+
+5. latent_channels
+   ├─ What: Number of channels in latent/bottleneck space
+   ├─ Default: 128
+   ├─ Range: 32, 64, 96, 128, 160, 192
+   ├─ Recommended: 64-192
+   └─ Impact: Controls information bottleneck size
+
+6. kernel_size
+   ├─ What: Kernel size for main convolutions
+   ├─ Default: 5
+   ├─ Range: 3, 5, 7
+   ├─ Recommended: 5 (or 3 for speed)
+   └─ Impact: Larger = bigger receptive field but slower
+
+7. stride
+   ├─ What: Stride for encoder/decoder convolutions
+   ├─ Default: 2
+   ├─ Range: 2 (fixed)
+   ├─ Recommended: 2
+   └─ Impact: Controls downsampling factor (do not change)
+
+8. hyper_kernel_size
+   ├─ What: Kernel size for hyperprior convolutions
+   ├─ Default: 5
+   ├─ Range: 3, 5, 7
+   ├─ Recommended: 5
+   └─ Impact: Usually keep same as kernel_size
+
+9. activation
+   ├─ What: Activation function for all layers
+   ├─ Default: 'relu'
+   ├─ Range: 'relu' or 'gdn'
+   ├─ Recommended: 'relu' for speed, 'gdn' for quality
+   └─ Impact: GDN is slower but potentially better quality
+
+10. num_features
+    ├─ What: Number of input/output image channels
+    ├─ Default: 3 (RGB)
+    ├─ Range: 3 (fixed for images)
+    ├─ Recommended: 3
+    └─ Impact: Do not change for standard images
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EXAMPLE: config.yaml SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Architecture parameters - Layer configuration
+encoder_layers: 3           ← ← ← CHANGE THIS
+decoder_layers: 3           ← ← ← CHANGE THIS
+hyper_layers: 2             ← ← ← CHANGE THIS
+filter_base: 256            ← ← ← CHANGE THIS (64-512)
+latent_channels: 128        ← ← ← CHANGE THIS (32-256)
+kernel_size: 5              ← ← ← CHANGE THIS (3, 5, or 7)
+stride: 2                   (keep at 2)
+hyper_kernel_size: 5        (usually keep = kernel_size)
+activation: 'relu'          ← ← ← CHANGE THIS ('relu' or 'gdn')
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRESET CONFIGURATIONS (Copy-Paste Ready)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌──── FAST (Real-time) ────────────────────────────────────────────────────────┐
+│ encoder_layers: 2                                                            │
+│ decoder_layers: 2                                                            │
+│ hyper_layers: 1                                                              │
+│ filter_base: 128                                                             │
+│ latent_channels: 64                                                          │
+│ kernel_size: 3                                                               │
+│ activation: 'relu'                                                           │
+│                                                                              │
+│ → Model size: ~5MB | Speed: ⚡⚡⚡ | Quality: ⭐⭐                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──── STANDARD (Default, Balanced) ───────────────────────────────────────────┐
+│ encoder_layers: 3                                                            │
+│ decoder_layers: 3                                                            │
+│ hyper_layers: 2                                                              │
+│ filter_base: 256                                                             │
+│ latent_channels: 128                                                         │
+│ kernel_size: 5                                                               │
+│ activation: 'relu'                                                           │
+│                                                                              │
+│ → Model size: ~65MB | Speed: ⚙️ | Quality: ⭐⭐⭐⭐                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──── HEAVY (Best Quality) ────────────────────────────────────────────────────┐
+│ encoder_layers: 4                                                            │
+│ decoder_layers: 4                                                            │
+│ hyper_layers: 3                                                              │
+│ filter_base: 512                                                             │
+│ latent_channels: 192                                                         │
+│ kernel_size: 5                                                               │
+│ activation: 'gdn'                                                            │
+│                                                                              │
+│ → Model size: ~600MB | Speed: 🐢 | Quality: ⭐⭐⭐⭐⭐                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──── MOBILE (Ultra-lightweight) ──────────────────────────────────────────────┐
+│ encoder_layers: 2                                                            │
+│ decoder_layers: 2                                                            │
+│ hyper_layers: 1                                                              │
+│ filter_base: 64                                                              │
+│ latent_channels: 32                                                          │
+│ kernel_size: 3                                                               │
+│ activation: 'relu'                                                           │
+│                                                                              │
+│ → Model size: ~0.5MB | Speed: ⚡⚡⚡ | Quality: ⭐                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+QUICK DECISIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If... THEN...
+────────────────────────────────────────────────────────────────────────────
+You want speed                  → Use FAST config
+You want balance                → Use STANDARD config (default)
+You want quality                → Use HEAVY config
+You want smallest model         → Use MOBILE config
+────────────────────────────────────────────────────────────────────────────
+Training is too slow            → Reduce encoder_layers or filter_base
+Getting CUDA OOM                → Reduce filter_base or encoder_layers
+Quality is poor                 → Increase filter_base or latent_channels
+Model is too large              → Reduce filter_base or encoder_layers
+Inference is slow               → Reduce encoder_layers or use kernel_size=3
+────────────────────────────────────────────────────────────────────────────
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PARAMETER IMPACT MATRIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Parameter              Speed    Quality  Memory   Complexity
+──────────────────────────────────────────────────────────────
+encoder_layers ↑      ↓↓↓      ↑↑↑      ↑        Very High
+decoder_layers ↑      ↓↓↓      ↑↑↑      ↑        Very High
+filter_base ↑         ↓↓       ↑↑↑      ↑↑↑      Very High
+latent_channels ↑     ↓        ↑↑       ↑        High
+kernel_size ↑         ↓↓       ↑        ~        Medium
+activation (gdn)      ↓↓       ↑↑       ~        Medium
+hyper_layers ↑        ↓        ↑        ↑        Low
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MEMORY REQUIREMENTS (Approximate per GPU)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Configuration              GPU Memory      Batch Size      Inference
+──────────────────────────────────────────────────────────────────
+2L, 64F                    ~0.3 GB         8               Very Fast
+2L, 128F                   ~0.8 GB         4               Fast
+3L, 256F (standard)        ~2.0 GB         4               Balanced
+4L, 384F                   ~4.0 GB         2               Slow
+4L, 512F                   ~8.0 GB         1               Very Slow
+
+L = encoder_layers, F = filter_base
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOW TO USE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open: config.yaml in your text editor
+
+2. Find the "Architecture parameters" section
+
+3. Change the values:
+   - encoder_layers: 3 → 2 (for faster)
+   - decoder_layers: 3 → 2 (for faster)
+   - filter_base: 256 → 128 (for faster/smaller)
+   - latent_channels: 128 → 64 (for smaller)
+   - kernel_size: 5 → 3 (for faster)
+   - activation: 'relu' (fast) or 'gdn' (better)
+
+4. Save the file
+
+5. Run: python main22.py --config config.yaml
+
+6. Observe the output showing your configuration
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DEFAULT VALUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+encoder_layers: 3
+decoder_layers: 3
+hyper_layers: 2
+filter_base: 256
+latent_channels: 128
+kernel_size: 5
+stride: 2
+hyper_kernel_size: 5
+activation: 'relu'
+
+If a parameter is missing from config.yaml, these defaults are used.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DOCUMENTATION REFERENCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ARCHITECTURE_QUICK_START.md          Quick reference (5 min)
+README_CONFIGURABLE.md              Complete guide (10 min)
+CONFIGURABLE_ARCHITECTURE.md        Deep dive (30 min)
+IMPLEMENTATION_SUMMARY.md           Implementation details (10 min)
+CHANGES.md                          What changed (5 min)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Created: October 21, 2025
+Status: Ready to use
