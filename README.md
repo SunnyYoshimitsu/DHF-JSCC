@@ -105,7 +105,5 @@ DHF-JSCC/
 ## Results
 
 The model achieves competitive PSNR and MS-SSIM metrics on stereo image compression tasks, with significant improvements when leveraging side information.
+<img width="256" height="128" alt="image" src="https://github.com/user-attachments/assets/26128943-58c3-4953-938d-4d73acca0e12" />
 
-## Citation
-
-If you use this code, please cite the original DHF-JSCC paper and acknowledge the modifications for multi-GPU support.
