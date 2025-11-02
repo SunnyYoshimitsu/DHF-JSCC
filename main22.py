@@ -204,7 +204,7 @@ def main(config):
     # ========================================================================
     # Load stereo image pairs for training, validation, and testing
     # Images are resized to config['resize'] (typically [128, 128])
-    path='./dataset'
+    path='.'
     resize = tuple(config['resize'])
     if config['dataset_name'] == 'KITTI':
         train_dataset = PairKitti(path=path, set_type='train', resize=resize)
@@ -218,9 +218,9 @@ def main(config):
         raise Exception("Dataset not found")
 
     batch_size = config['train_batch_size']
-    train_loader = DataLoader(dataset=train_dataset, batch_size=batch_size, shuffle=True, num_workers=3)
-    val_loader = DataLoader(dataset=val_dataset, batch_size=batch_size, shuffle=True, num_workers=3)
-    test_loader = DataLoader(dataset=test_dataset, batch_size=1, shuffle=False, num_workers=3)
+    train_loader = DataLoader(dataset=train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(dataset=val_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    test_loader = DataLoader(dataset=test_dataset, batch_size=1, shuffle=False, num_workers=0)
 
     # ========================================================================
     # STEP 2: INITIALIZE MODEL
@@ -326,6 +326,7 @@ def main(config):
                 # Load stereo image pair: (left_image, right_image, paths, indices)
                 # left_image: main image to compress
                 # right_image: side information (correlated image)
+                img, cor_img, _, _ = data
                 img = img.cuda().float() if config['cuda'] else img.float()
                 cor_img = cor_img.cuda().float() if config['cuda'] else cor_img.float()
 
@@ -438,7 +439,8 @@ def main(config):
                     
                     # Create organized directory structure with date
                     import datetime
-                    date_str = datetime.datetime.now().strftime("%m_%d")  # e.g., "10_21"
+                    # Use custom checkpoint folder if provided in config, otherwise use date
+                    date_str = config.get('checkpoint_folder', datetime.datetime.now().strftime("%m_%d"))
                     
                     # Save to both checkpoints/ and outputs/results/[date]/ 
                     checkpoint_dirs = [
@@ -481,7 +483,8 @@ def main(config):
 
     if config['test']:
         import datetime
-        date_str = datetime.datetime.now().strftime("%m_%d")  # e.g., "10_21"
+        # Use custom checkpoint folder if provided in config, otherwise use date
+        date_str = config.get('checkpoint_folder', datetime.datetime.now().strftime("%m_%d"))
         results_path = os.path.join(config['save_output_path'], 'results', date_str)
         if not os.path.exists(results_path):
             os.makedirs(results_path)
